@@ -1,0 +1,165 @@
+# Avi 1.0
+
+**An intelligent AI assistant created by KV Avinash Sarma.**
+
+Avi 1.0 is a standalone AI assistant application powered by **Avixr-0.6B**, an
+open-weight foundation model based on Qwen3-0.6B. The transformer architecture
+and model weights are used unmodified — Avi adds a clean application layer on
+top: identity, prompts, conversation management, long-term memory, a terminal
+chat, an HTTP API, and a web UI.
+
+```
+=========================
+Avi 1.0
+Created by KV Avinash Sarma
+=========================
+
+You: who are you?
+
+Assistant: I am Avi 1.0, an intelligent AI assistant.
+```
+
+## Features
+
+- **Own identity** — presents as Avi 1.0 everywhere in the application
+  interface, enforced by the system prompt plus a conservative output
+  sanitizer as a safety net.
+- **Terminal chat** — `python avi.py` with streaming replies and slash
+  commands (`/remember`, `/reset`, `/config`, ...).
+- **Clean Python API** — `avi.chat()`, `avi.generate()`, `avi.stream()`.
+- **Long-term memory** — facts persist across sessions in `memory/` and are
+  recalled automatically when relevant.
+- **HTTP API** — stateless FastAPI server with SSE streaming.
+- **Web UI** — optional Gradio chat interface.
+- **Full Hugging Face compatibility** — the foundation model loads with stock
+  `transformers`; no forked model classes, no modified weights.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt   # torch, transformers, pyyaml
+python avi.py
+```
+
+The model weights download automatically from Hugging Face on the first
+message. For a fully offline setup, fetch them once and switch the config to
+the local copy:
+
+```bash
+pip install huggingface_hub
+python scripts/download_model.py          # -> models/Avixr-0.6B (~1.5 GB)
+# then in config.yaml:  model.path: "models/Avixr-0.6B"
+```
+
+## Python API
+
+```python
+import avi
+
+# Multi-turn chat (keeps conversation context)
+print(avi.chat("Hello! Who are you?"))
+
+# Streaming chat
+for chunk in avi.stream("Tell me a short story"):
+    print(chunk, end="", flush=True)
+
+# Stateless one-shot generation
+print(avi.generate("Summarize the theory of relativity in one sentence."))
+```
+
+Or with an explicit instance:
+
+```python
+from avi import Avi
+
+assistant = Avi(config_path="config.yaml")
+assistant.remember("The user prefers concise answers.")
+print(assistant.chat("What's a monad?"))
+```
+
+## Configuration (`config.yaml`)
+
+| Section      | Key              | Default            | Meaning                              |
+| ------------ | ---------------- | ------------------ | ------------------------------------ |
+| `assistant`  | `name`           | `Avi 1.0`          | Public assistant name                |
+|              | `model_name`     | `Avixr-0.6B`       | Public model name                    |
+|              | `creator`        | `KV Avinash Sarma` | Creator credit                       |
+| `model`      | `path`           | `Qwen/Qwen3-0.6B`  | HF repo id or local checkpoint dir   |
+|              | `context_length` | `32768`            | Context window budget                |
+|              | `enable_thinking`| `false`            | Qwen3 reasoning mode                 |
+| `generation` | `temperature`    | `0.7`              | Sampling temperature (0 = greedy)    |
+|              | `top_p`          | `0.8`              | Nucleus sampling                     |
+|              | `max_tokens`     | `1024`             | Max new tokens per reply             |
+| `prompts`    | `system_prompt`  | `system_prompt.txt`| Identity prompt in `prompts/`        |
+| `memory`     | `enabled`        | `true`             | Long-term memory on/off              |
+
+## HTTP API
+
+```bash
+pip install fastapi uvicorn
+uvicorn api.server:app --port 8000
+```
+
+```bash
+curl -X POST localhost:8000/v1/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello!"}'
+```
+
+`POST /v1/chat/stream` streams the reply as server-sent events. The API is
+stateless — clients pass the running `history` with each request.
+
+## Web UI
+
+```bash
+pip install gradio
+python ui/app.py
+```
+
+## Repository layout
+
+```
+avi-1.0/
+├── avi.py            # terminal chat entry point
+├── config.yaml       # all runtime configuration
+├── avi/              # application package
+│   ├── config.py       # typed config loading
+│   ├── personality.py  # identity + output sanitization
+│   ├── prompts.py      # prompt file management
+│   ├── conversation.py # multi-turn history + context trimming
+│   ├── memory.py       # persistent long-term memory
+│   ├── engine.py       # HF transformers inference (generate/stream)
+│   ├── assistant.py    # the Avi class (chat/generate/stream)
+│   └── cli.py          # terminal interface
+├── api/              # FastAPI HTTP server
+├── ui/               # Gradio web chat
+├── prompts/          # editable prompt templates
+├── models/           # local model checkpoints (gitignored)
+├── memory/           # persisted memories (gitignored)
+├── datasets/         # fine-tuning / eval data staging
+├── outputs/          # generated artifacts, transcripts, exports
+├── scripts/          # download_model.py, smoke_test.py
+├── docs/             # Avi docs + inherited foundation-model docs
+├── examples/         # inherited upstream examples (rebranded)
+└── eval/             # inherited upstream evaluation harness
+```
+
+## Verifying an install
+
+```bash
+python scripts/smoke_test.py
+```
+
+Runs the whole application layer (config, identity, conversation, memory,
+sanitizer) against a fake engine — no model download needed.
+
+## Foundation model & credits
+
+Avi 1.0 is an independent application by **KV Avinash Sarma**. The underlying
+**Avixr-0.6B** model uses the open-weight
+[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) checkpoint by the Qwen
+team (Alibaba Cloud), released under the **Apache License 2.0**, entirely
+unmodified. See [NOTICE.md](NOTICE.md) for full attribution, the original
+[Qwen3 README](docs/UPSTREAM_QWEN3_README.md), and the
+[Qwen3 Technical Report](Qwen3_Technical_Report.pdf) for details on the
+foundation model itself.

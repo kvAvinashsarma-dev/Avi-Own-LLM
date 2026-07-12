@@ -1,0 +1,14 @@
+# Avi 1.0 — core runtime dependencies
+torch>=2.0
+transformers>=4.51
+pyyaml>=6.0
+
+# Optional — HTTP API (uvicorn api.server:app)
+# fastapi>=0.110
+# uvicorn>=0.29
+
+# Optional — web UI (python ui/app.py)
+# gradio>=4.0
+
+# Optional — offline model download (python scripts/download_model.py)
+# huggingface_hub>=0.23

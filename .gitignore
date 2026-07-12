@@ -1,0 +1,27 @@
+# Sphinx documentation
+docs/_build/
+docs/build/
+docs/**/*.mo
+.vscode
+.idea
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Avi 1.0 runtime data
+models/*
+!models/README.md
+memory/*
+!memory/.gitkeep
+outputs/*
+!outputs/README.md
+datasets/*
+!datasets/README.md
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+.venv/
