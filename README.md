@@ -2,6 +2,10 @@
 
 **An intelligent AI assistant created by KV Avinash Sarma.**
 
+> 🌐 **Talk to Avi now:** <https://avi-own-llm.vercel.app> — runs the model
+> entirely in your browser via WebGPU; no server, no sign-up, ~500 MB one-time
+> download cached for future visits. Use a recent desktop Chrome/Edge.
+
 Avi 1.0 is a standalone AI assistant application powered by **Avixr-0.6B**, an
 open-weight foundation model based on Qwen3-0.6B. The transformer architecture
 and model weights are used unmodified — Avi adds a clean application layer on
@@ -133,6 +137,7 @@ avi-1.0/
 │   └── cli.py          # terminal interface
 ├── api/              # FastAPI HTTP server
 ├── ui/               # Gradio web chat
+├── web/              # public browser chat (WebLLM/WebGPU) — avi-own-llm.vercel.app
 ├── prompts/          # editable prompt templates
 ├── models/           # local model checkpoints (gitignored)
 ├── memory/           # persisted memories (gitignored)
