@@ -60,8 +60,10 @@ function visiblePart(text) {
 // ---------------------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
 const chatEl = $("chat"), inputEl = $("input"), sendEl = $("send");
-const statusEl = $("status"), loaderEl = $("loader"), barEl = $("bar-fill");
+const statusEl = $("status"), statusTextEl = $("status-text");
+const loaderEl = $("loader"), barEl = $("bar-fill"), barPctEl = $("bar-pct");
 const loaderTextEl = $("loader-text"), suggestionsEl = $("suggestions");
+const tpsEl = $("hud-tps");
 
 function addBubble(role, text = "") {
   const div = document.createElement("div");
@@ -72,9 +74,10 @@ function addBubble(role, text = "") {
   return div;
 }
 
-function setStatus(text, ready = false) {
-  statusEl.textContent = text;
-  statusEl.classList.toggle("ready", ready);
+function setStatus(text, state = "loading") {
+  statusTextEl.textContent = text;
+  statusEl.classList.toggle("ready", state === "ready");
+  statusEl.classList.toggle("error", state === "error");
 }
 
 // ---------------------------------------------------------------------------
@@ -102,14 +105,14 @@ async function boot() {
   if (!navigator.gpu) {
     loaderEl.classList.add("hidden");
     $("unsupported").classList.remove("hidden");
-    setStatus("WebGPU unavailable");
+    setStatus("NO WEBGPU", "error");
     return;
   }
 
   const modelId = pickModel();
   if (!modelId) {
-    loaderTextEl.textContent = "No compatible model found in WebLLM registry.";
-    setStatus("Error");
+    loaderTextEl.textContent = "no compatible model in WebLLM registry";
+    setStatus("ERROR", "error");
     return;
   }
   console.log("[avi] loading model:", modelId);
@@ -119,14 +122,15 @@ async function boot() {
       initProgressCallback: (report) => {
         const pct = Math.round((report.progress || 0) * 100);
         barEl.style.width = `${pct}%`;
-        loaderTextEl.textContent = report.text || "Loading…";
-        setStatus(pct < 100 ? `Loading ${pct}%` : "Almost ready…");
+        barPctEl.textContent = `${pct}%`;
+        loaderTextEl.textContent = (report.text || "loading…").toLowerCase();
+        setStatus(pct < 100 ? `SYNC ${pct}%` : "COMPILING…");
       },
     });
   } catch (err) {
     console.error(err);
-    loaderTextEl.textContent = `Failed to load the model: ${err.message || err}`;
-    setStatus("Error");
+    loaderTextEl.textContent = `core failure: ${err.message || err}`;
+    setStatus("ERROR", "error");
     return;
   }
 
@@ -137,7 +141,7 @@ async function boot() {
   inputEl.disabled = false;
   sendEl.disabled = false;
   inputEl.focus();
-  setStatus("Ready — on-device", true);
+  setStatus("ONLINE", "ready");
   addBubble("avi", `${IDENTITY.tagline} Ask me anything — I run entirely in your browser.`);
 }
 
@@ -155,6 +159,7 @@ async function send(text) {
   suggestionsEl.classList.add("hidden");
   inputEl.value = "";
   autosize();
+  setStatus("GENERATING");
 
   addBubble("user", message);
   history.push({ role: "user", content: message });
@@ -164,9 +169,11 @@ async function send(text) {
 
   const bubble = addBubble("avi", "");
   bubble.classList.add("cursor", "thinking");
-  bubble.textContent = "thinking…";
+  bubble.textContent = "processing…";
 
   let raw = "";
+  let chunkCount = 0;
+  const t0 = performance.now();
   try {
     const stream = await engine.chat.completions.create({
       messages: window_,
@@ -177,7 +184,9 @@ async function send(text) {
       extra_body: { enable_thinking: false },
     });
     for await (const chunk of stream) {
-      raw += chunk.choices[0]?.delta?.content || "";
+      const delta = chunk.choices[0]?.delta?.content || "";
+      if (delta) chunkCount += 1;
+      raw += delta;
       const shown = enforceIdentity(visiblePart(raw));
       if (shown) {
         bubble.classList.remove("thinking");
@@ -190,6 +199,12 @@ async function send(text) {
     bubble.textContent = `Something went wrong: ${err.message || err}`;
   }
 
+  // Rough decode speed for the HUD (each streamed chunk ≈ one token).
+  const seconds = (performance.now() - t0) / 1000;
+  if (chunkCount > 2 && seconds > 0.2) {
+    tpsEl.textContent = `${(chunkCount / seconds).toFixed(1)} T/S`;
+  }
+
   bubble.classList.remove("cursor", "thinking");
   const final = enforceIdentity(visiblePart(raw)).trim();
   if (final) bubble.textContent = final;
@@ -197,6 +212,7 @@ async function send(text) {
 
   generating = false;
   sendEl.disabled = false;
+  setStatus("ONLINE", "ready");
   inputEl.focus();
 }
 
