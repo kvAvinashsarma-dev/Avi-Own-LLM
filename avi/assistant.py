@@ -39,7 +39,13 @@ class Avi:
             enabled=self.config.memory.enabled,
             max_recalled=self.config.memory.max_recalled,
         )
-        self.engine = InferenceEngine(self.config.model, self.config.generation)
+        if self.config.engine.provider == "gemini":
+            # Imported lazily so local-only installs don't need google-genai.
+            from .remote_engine import RemoteEngine
+
+            self.engine = RemoteEngine(self.config.engine, self.config.generation)
+        else:
+            self.engine = InferenceEngine(self.config.model, self.config.generation)
 
         # ~3.5 chars/token heuristic keeps prompts inside the context window
         # while leaving room for the generated reply.

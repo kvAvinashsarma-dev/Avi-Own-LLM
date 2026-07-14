@@ -49,7 +49,9 @@ def main() -> None:
     config = load_config()
     results.append(check("config loads", config is not None))
     results.append(check("identity name is Avi 1.0", config.identity.name == "Avi 1.0"))
-    results.append(check("model is Avixr-0.6B", config.identity.model_name == "Avixr-0.6B"))
+    results.append(
+        check("model is an Avixr release", config.identity.model_name.startswith("Avixr"))
+    )
     results.append(check("creator is KV Avinash Sarma", config.identity.creator == "KV Avinash Sarma"))
 
     # Keep the test hermetic: memory writes go to a temp dir.

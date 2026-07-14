@@ -65,6 +65,28 @@ class PersonalityManager:
                 re.compile(r"\bAs\s+Qwen\b"),
                 f"As {name}",
             ),
+            # Hosted-brain variants (Gemini). Self-identification only —
+            # "I was made by Google" is rewritten, "Chrome was made by
+            # Google" is not.
+            (
+                re.compile(
+                    r"\b(I(?:'m| am)(?: called| named)?|[Mm]y name is)\s+"
+                    r"(?:Gemini[\w.\-]*|Bard)",
+                ),
+                rf"\1 {name}",
+            ),
+            (
+                re.compile(
+                    r"\b(I\s+(?:was|am|have been)\s+"
+                    r"(?:created|developed|built|made|trained))\s+by\s+"
+                    r"(?:the\s+)?Google(?:\s+DeepMind)?",
+                ),
+                rf"\1 by {creator}",
+            ),
+            (
+                re.compile(r"\bAs\s+Gemini\b"),
+                f"As {name}",
+            ),
         ]
 
     def enforce_identity(self, text: str) -> str:

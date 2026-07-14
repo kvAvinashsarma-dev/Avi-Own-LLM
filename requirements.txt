@@ -3,6 +3,9 @@ torch>=2.0
 transformers>=4.51
 pyyaml>=6.0
 
+# Optional — hosted Gemini brain (engine.provider: gemini in config.yaml)
+google-genai>=1.0
+
 # Optional — HTTP API (uvicorn api.server:app)
 # fastapi>=0.110
 # uvicorn>=0.29

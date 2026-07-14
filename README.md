@@ -28,13 +28,23 @@ Assistant: I am Avi 1.0, an intelligent AI assistant.
 - **Own identity** — presents as Avi 1.0 everywhere in the application
   interface, enforced by the system prompt plus a conservative output
   sanitizer as a safety net.
+- **Pluggable brain** — `engine.provider` in `config.yaml` selects the
+  inference engine: `gemini` (default) runs on the Google Gemini free-tier
+  API (fast, strong; needs `GEMINI_API_KEY` in the environment or in `.env`
+  at the project root — free key at https://aistudio.google.com/apikey),
+  `local` runs the open-weight Qwen3-0.6B checkpoint fully offline. The Avi
+  identity is enforced identically for both.
 - **Terminal chat** — `python avi.py` with streaming replies and slash
   commands (`/remember`, `/reset`, `/config`, ...).
 - **Clean Python API** — `avi.chat()`, `avi.generate()`, `avi.stream()`.
 - **Long-term memory** — facts persist across sessions in `memory/` and are
   recalled automatically when relevant.
 - **HTTP API** — stateless FastAPI server with SSE streaming.
-- **Web UI** — optional Gradio chat interface.
+- **AviOS** — a desktop-grade web operating environment for Avi: a command
+  console that executes every request as a structured run (plan, actions,
+  approval, verification, result), plus activity history, a file workspace,
+  persistent memory, live system monitoring, and keyboard-driven navigation.
+- **Web UI** — optional legacy Gradio chat interface.
 - **Full Hugging Face compatibility** — the foundation model loads with stock
   `transformers`; no forked model classes, no modified weights.
 
@@ -113,7 +123,30 @@ curl -X POST localhost:8000/v1/chat \
 `POST /v1/chat/stream` streams the reply as server-sent events. The API is
 stateless — clients pass the running `history` with each request.
 
-## Web UI
+## AviOS (web operating environment)
+
+AviOS is the primary interface to Avi: a dark, OS-style workspace UI
+(React + TypeScript + Vite) that talks to the HTTP API.
+
+```bash
+# Terminal 1 — the engine
+uvicorn api.server:app --port 8000
+
+# Terminal 2 — AviOS
+cd avios
+npm install
+npm run dev        # http://localhost:5183 (proxies /api -> :8000)
+```
+
+Workspaces: **Command** (agent execution console with approval-gated runs),
+**Activity** (persisted execution history), **Files** (project snapshot and
+session exports), **Memory** (persistent facts attached to conversations),
+**System** (engine health, latency, request log, runtime metrics), and
+**Settings**. Press `Ctrl+K` for the command input, `Alt+1..6` to switch
+workspaces, `Ctrl+/` for all shortcuts. AviOS degrades gracefully when the
+engine is offline and reports it in the status bar.
+
+## Web UI (legacy)
 
 ```bash
 pip install gradio
@@ -136,8 +169,8 @@ avi-1.0/
 │   ├── assistant.py    # the Avi class (chat/generate/stream)
 │   └── cli.py          # terminal interface
 ├── api/              # FastAPI HTTP server
-├── ui/               # Gradio web chat
-├── web/              # public browser chat (WebLLM/WebGPU) — avi-own-llm.vercel.app
+├── avios/            # AviOS web operating environment (React + Vite)
+├── ui/               # legacy Gradio web chat
 ├── prompts/          # editable prompt templates
 ├── models/           # local model checkpoints (gitignored)
 ├── memory/           # persisted memories (gitignored)

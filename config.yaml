@@ -5,9 +5,21 @@
 # Public-facing identity of the assistant.
 assistant:
   name: "Avi 1.0"
-  model_name: "Avixr-0.6B"
+  model_name: "Avixr-2.0"
   creator: "KV Avinash Sarma"
   tagline: "I am Avi 1.0, an intelligent AI assistant."
+
+# Which brain powers Avi.
+#   local  — run the open-weight checkpoint below on this machine (offline,
+#            ~1 tok/s on CPU).
+#   gemini — Google Gemini free-tier API (fast, much stronger). Needs
+#            GEMINI_API_KEY in the environment or in .env at the project
+#            root. Free key: https://aistudio.google.com/apikey
+engine:
+  provider: "gemini"
+  gemini_model: "gemini-3.5-flash"
+  gemini_fallback_model: "gemini-2.5-flash"
+  api_key_env: "GEMINI_API_KEY"
 
 # Foundation model. `path` accepts a Hugging Face repo id or a local
 # directory. Run `python scripts/download_model.py` to fetch the weights

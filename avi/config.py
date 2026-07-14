@@ -47,6 +47,24 @@ class ModelConfig:
 
 
 @dataclass
+class EngineConfig:
+    """Which brain powers Avi: the local HF model or a hosted free API.
+
+    ``provider`` selects the inference engine:
+      - ``"local"``  — run the open-weight checkpoint in ``ModelConfig`` on
+        this machine (offline, slow on CPU).
+      - ``"gemini"`` — Google Gemini via the free-tier API (fast, strong).
+        Needs an API key in the env var named by ``api_key_env`` or in a
+        ``.env`` file at the project root.
+    """
+
+    provider: str = "local"
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = "gemini-2.5-flash"
+    api_key_env: str = "GEMINI_API_KEY"
+
+
+@dataclass
 class GenerationConfig:
     """Default sampling parameters (per-call overrides are allowed)."""
 
@@ -79,6 +97,7 @@ class AviConfig:
 
     identity: AssistantIdentity = field(default_factory=AssistantIdentity)
     model: ModelConfig = field(default_factory=ModelConfig)
+    engine: EngineConfig = field(default_factory=EngineConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
     prompts: PromptConfig = field(default_factory=PromptConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
@@ -124,6 +143,7 @@ def load_config(path: Optional[str] = None) -> AviConfig:
     return AviConfig(
         identity=_build(AssistantIdentity, _section(raw, "assistant")),
         model=_build(ModelConfig, _section(raw, "model")),
+        engine=_build(EngineConfig, _section(raw, "engine")),
         generation=_build(GenerationConfig, _section(raw, "generation")),
         prompts=_build(PromptConfig, _section(raw, "prompts")),
         memory=_build(MemoryConfig, _section(raw, "memory")),

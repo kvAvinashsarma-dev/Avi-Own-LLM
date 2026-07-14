@@ -1,0 +1,56 @@
+/* AviOS design tokens. One dark theme, tuned for long sessions. */
+
+:root {
+  /* Surfaces — near-black with a cold navy cast */
+  --bg-0: #0a0d12; /* canvas */
+  --bg-1: #0e1218; /* panels */
+  --bg-2: #141a23; /* raised: inputs, menus, code */
+  --bg-3: #1a2230; /* hover on raised */
+
+  /* Borders */
+  --border-0: #1c2431;
+  --border-1: #283242;
+
+  /* Text */
+  --text-0: #e8ecf4;
+  --text-1: #a4afc0;
+  --text-2: #64708a;
+
+  /* Accent — a single restrained blue */
+  --accent: #4c8dff;
+  --accent-strong: #2f6fe8;
+  --accent-muted: rgba(76, 141, 255, 0.13);
+  --accent-border: rgba(76, 141, 255, 0.38);
+
+  /* Semantic */
+  --ok: #41b883;
+  --ok-muted: rgba(65, 184, 131, 0.12);
+  --warn: #d2a13d;
+  --warn-muted: rgba(210, 161, 61, 0.12);
+  --bad: #e5646b;
+  --bad-muted: rgba(229, 100, 107, 0.12);
+
+  /* Typography */
+  --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --fs-micro: 11px;
+  --fs-small: 12px;
+  --fs-body: 13px;
+  --fs-title: 14px;
+
+  /* Geometry */
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 8px;
+  --statusbar-h: 40px;
+  --sidebar-w: 216px;
+  --monitor-w: 268px;
+
+  /* Elevation — only overlays cast shadows */
+  --shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border-0);
+
+  /* Motion */
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --t-fast: 100ms;
+  --t-med: 160ms;
+}

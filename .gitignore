@@ -25,3 +25,8 @@ datasets/*
 build/
 dist/
 .venv/
+
+# AviOS web environment
+avios/node_modules/
+avios/dist/
+.env
