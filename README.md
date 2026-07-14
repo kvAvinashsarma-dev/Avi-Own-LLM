@@ -125,6 +125,9 @@ stateless — clients pass the running `history` with each request.
 
 ## AviOS (web operating environment)
 
+**Live: <https://avios-liart.vercel.app>** — hosted build running on the
+Gemini free tier via Vercel edge functions.
+
 AviOS is the primary interface to Avi: a dark, OS-style workspace UI
 (React + TypeScript + Vite) that talks to the HTTP API.
 

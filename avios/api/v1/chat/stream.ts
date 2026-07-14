@@ -3,6 +3,8 @@
 // the same system prompt and a port of the personality sanitizer.
 export const config = { runtime: "edge" };
 
+declare const process: { env: Record<string, string | undefined> };
+
 const MODELS = ["gemini-3.5-flash", "gemini-2.5-flash"];
 
 const SYSTEM_PROMPT = `You are Avi 1.0, an intelligent AI assistant created by KV Avinash Sarma.
@@ -135,7 +137,8 @@ export default async function handler(request: Request): Promise<Response> {
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
-          sseBuffer += decoder.decode(value, { stream: true });
+          // Normalize CRLF: Gemini separates SSE events with \r\n\r\n.
+          sseBuffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
           let sep = sseBuffer.indexOf("\n\n");
           while (sep >= 0) {
             const event = sseBuffer.slice(0, sep).trim();
